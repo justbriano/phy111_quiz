@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Quiz Application</title>
+    <!-- Importing Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Small animation for progress bar */
+        .progress-bar { transition: width 0.5s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800">
+    
+    <!-- This container will hold our dynamic quiz interface -->
+    <div id="quiz-app-container"></div>
+
+    <script>
+        // --- 1. QUIZ DATA ---
+        const quizData = [
+            { id: 1, question: "At resonance frequency the power factor is:", options: ["Three", "One", "Zero", "Two"], answer: "One", explanation: "At resonance in an RLC circuit, the inductive and capacitive reactances cancel each other out ($X_L = X_C$), leaving only the resistive component. Since there is no net reactance, the voltage and current are in phase, meaning the phase angle ($\\theta$) is 0. The power factor is $\\cos(\\theta)$, and $\\cos(0) = 1$." },
+            { id: 2, question: "The condition of resonance is reached when:", options: ["XL > XC", "XL < XC", "None", "XL = XC"], answer: "XL = XC", explanation: "Resonance in an AC circuit occurs when the inductive reactance ($X_L$) equals the capacitive reactance ($X_C$). At this point, they cancel each other out, and the circuit's impedance is purely resistive." },
+            { id: 3, question: "The combined opposition of resistor, capacitor and inductor is called:", options: ["Resistor", "Reactance", "None", "Impedance"], answer: "Impedance", explanation: "Impedance (Z) is the total measure of opposition to alternating current (AC) in a circuit, combining both resistance (R) and reactance (X, from capacitors and inductors)." },
+            { id: 4, question: "The phenomenon by which an induced emf is produced in the conductor due to change of magnetic flux in it is called:", options: ["Electromagnetic induction", "Electro magnetism", "Electric polarization", "All of the above"], answer: "Electromagnetic induction", explanation: "Electromagnetic induction is the process of generating an electromotive force (EMF) across a conductor when it is exposed to a varying magnetic field, a principle discovered by Michael Faraday." },
+            { id: 5, question: "The unit of induced emf is:", options: ["Henry", "Ampere", "Joule/coulomb", "V/m"], answer: "Joule/coulomb", explanation: "EMF (Electromotive Force) is measured in Volts. One Volt is defined as one Joule of energy per Coulomb of charge (J/C)." },
+            { id: 6, question: "Energy stored per unit volume inside a long solenoid is known as:", options: ["Surface charge density", "Energy density", "Energy", "Power density"], answer: "Energy density", explanation: "Energy density refers to the amount of energy stored in a given system or region of space per unit volume. In the context of a magnetic field within a solenoid, it represents the magnetic energy per unit volume." },
+            { id: 7, question: "The SI unit of mutual inductance is:", options: ["Coulomb", "Ampere", "Henry", "Farad"], answer: "Henry", explanation: "Both self-inductance and mutual inductance are measured in Henrys (H). It quantifies the ratio of induced EMF to the rate of change of current." },
+            { id: 8, question: "A.C is converted into D.C by a:", options: ["Transformer", "Rectifier", "Dynamo", "Motor"], answer: "Rectifier", explanation: "A rectifier is an electrical device that converts alternating current (AC), which periodically reverses direction, into direct current (DC), which flows in only one direction." },
+            { id: 9, question: "The direction of the induced emf during electromagnetic induction can be determined by the use of:", options: ["Amperes law", "Coulomb's law", "Faraday's law", "Lenz's law"], answer: "Lenz's law", explanation: "Lenz's law states that the direction of an induced electromotive force (EMF) is always such that it opposes the change in magnetic flux that caused it. It dictates the direction, while Faraday's law determines the magnitude." },
+            { id: 10, question: "In a resistive A.C circuit, instantaneous values of voltage and current are:", options: ["Leading each other", "Out of phase", "None of these", "In phase"], answer: "In phase", explanation: "In a purely resistive AC circuit, there is no reactance to cause a phase shift. Therefore, the voltage and current waves peak and cross zero simultaneously; they are 'in phase'." },
+            { id: 11, question: "With high frequencies, capacitive reactance:", options: ["Increases", "None", "Decreases", "Remains unchanged"], answer: "Decreases", explanation: "Capacitive reactance ($X_C$) is inversely proportional to frequency ($f$): $X_C = 1 / (2\\pi f C)$. As frequency increases, the reactance decreases." },
+            { id: 12, question: "The peak value of alternating voltage is 423 volts, its rms value is:", options: ["300 volts", "150 volts", "423 volts", "211.5 volts"], answer: "300 volts", explanation: "The root-mean-square (rms) voltage is related to the peak voltage by the formula: $V_{rms} = V_{peak} / \\sqrt{2}$. So, $423 / \\sqrt{2} \\approx 300$ volts." },
+            { id: 13, question: "Who proved that light waves are electromagnetic?", options: ["Enderson", "Faraday", "Maxwell", "Einstein"], answer: "Maxwell", explanation: "James Clerk Maxwell developed the theory of electromagnetism and calculated that the speed of electromagnetic waves was exactly the speed of light, concluding that light itself is an electromagnetic wave." },
+            { id: 14, question: "Power factor is defined by:", options: ["sin q", "sec q", "tan q", "cos q"], answer: "cos q", explanation: "The power factor in an AC circuit is defined as the cosine of the phase angle ($\\theta$ or $q$) between the voltage and current. It represents the ratio of real power to apparent power." },
+            { id: 15, question: "The reciprocal of impedance is called:", options: ["Capacitance", "Resistance", "Admittance", "Inductance"], answer: "Admittance", explanation: "Admittance (Y) is the inverse of impedance (Z). While impedance measures opposition to current flow, admittance measures how easily a circuit allows current to flow." },
+            { id: 16, question: "What is an electrometer used for?", options: ["Measuring electric current", "Measuring voltage", "Measuring resistance", "Measuring charge"], answer: "Measuring charge", explanation: "An electrometer is an electrical instrument for measuring electrical charge or electrical potential difference. Unlike standard voltmeters, they have extremely high input resistance." },
+            { id: 17, question: "Who is credited with the invention of the first electrometer?", options: ["Alessandro Volta", "André-Marie Ampère", "William Gilbert", "Lord Kelvin"], answer: "Alessandro Volta", explanation: "Alessandro Volta is credited with inventing an early version of the electrometer in the late 18th century to detect and measure electric charge." },
+            { id: 18, question: "Which type of electrometer is based on the attraction or repulsion of charged objects?", options: ["Gold-leaf electrometer", "Peltier electrometer", "Quadrant electrometer", "Torsion balance electrometer"], answer: "Gold-leaf electrometer", explanation: "The gold-leaf electrometer uses two thin leaves of gold that repel each other when they acquire a similar electric charge, providing a visual indication of the charge magnitude." },
+            { id: 19, question: "What is the principle behind a Peltier electrometer?", options: ["Piezoelectric effect", "Seebeck effect", "Photoelectric effect", "Hall effect"], answer: "Seebeck effect", explanation: "The Peltier electrometer actually relies on principles related to thermoelectric effects, often associated with the Seebeck effect, where a temperature difference creates an electric potential." },
+            { id: 20, question: "What is the unit of charge in the International System of Units (SI)?", options: ["Ampere", "Coulomb", "Ohm", "Volt"], answer: "Coulomb", explanation: "The Coulomb (C) is the SI unit of electric charge. It is defined as the charge transported by a constant current of one ampere in one second." },
+            { id: 21, question: "The quadrant electrometer is primarily used for measuring:", options: ["Voltage", "Current", "Charge", "Resistance"], answer: "Charge", explanation: "Like other electrometers, the quadrant electrometer (invented by Lord Kelvin) is designed to measure electric charge and very small potential differences precisely." },
+            { id: 22, question: "The sensitivity of an electrometer is inversely proportional to:", options: ["The charge", "The voltage", "The capacitance", "The resistance"], answer: "The capacitance", explanation: "The potential difference (V) measured is related to charge (Q) and capacitance (C) by $V = Q/C$. Higher capacitance requires more charge for the same voltage deflection, thus lowering sensitivity." },
+            { id: 23, question: "The Coulomb's law states that the force between two charges is:", options: ["Directly proportional to the product of the charges and inversely proportional to the square of the distance between them", "Inversely proportional to the product of the charges and directly proportional to the square of the distance between them", "Inversely proportional to the product of the charges and inversely proportional to the distance between them", "Directly proportional to the product of the charges and directly proportional to the distance between them"], answer: "Directly proportional to the product of the charges and inversely proportional to the square of the distance between them", explanation: "Coulomb's Law is defined mathematically as $F = k \\frac{|q_1 q_2|}{r^2}$, stating force is directly proportional to charge products and inversely to the square of the distance." },
+            { id: 24, question: "What is the primary advantage of a Peltier electrometer in comparison to other types?", options: ["High sensitivity", "Low cost", "No need for external power", "High temperature stability"], answer: "High temperature stability", explanation: "Instruments based on thermoelectric principles often provide advantages in specific environmental conditions, notably maintaining stability across varying temperatures." },
+            { id: 25, question: "The SI unit of magnetic flux density is:", options: ["Weber", "Tesla", "Gauss", "Ampere-turn"], answer: "Tesla", explanation: "The Tesla (T) is the SI unit of magnetic flux density (B-field). One Tesla is equal to one Weber per square meter ($Wb/m^2$)." },
+            { id: 26, question: "The phenomenon of a material retaining its magnetization after the removal of an applied magnetic field is known as:", options: ["Diamagnetism", "Paramagnetism", "Ferromagnetism", "Antiferromagnetism"], answer: "Ferromagnetism", explanation: "Ferromagnetic materials (like iron, cobalt, nickel) have magnetic domains that align strongly with an external field and tend to stay aligned even after the field is removed, creating permanent magnets." },
+            { id: 27, question: "Which of the following is an example of a diamagnetic material?", options: ["Iron", "Copper", "Bismuth", "Nickel"], answer: "Bismuth", explanation: "Bismuth is strongly diamagnetic. Diamagnetic materials create an induced magnetic field in a direction opposite to an externally applied magnetic field, causing a weak repulsion." },
+            { id: 28, question: "The Curie temperature is the temperature at which:", options: ["A material becomes superconducting", "A material loses its ferromagnetic properties", "A material becomes paramagnetic", "A material becomes diamagnetic"], answer: "A material loses its ferromagnetic properties", explanation: "At the Curie temperature, the thermal energy is high enough to disrupt the aligned magnetic domains in a ferromagnetic material, causing it to lose its permanent magnetism and become paramagnetic." },
+            { id: 29, question: "What is the magnetic susceptibility of a paramagnetic material at its Curie temperature?", options: ["0", "1", "Infinite", "Negative infinity"], answer: "0", explanation: "Magnetic susceptibility describes how a material responds to an external field. As temperature approaches infinity, paramagnetic susceptibility approaches zero. At the transition point, it represents the boundary condition." },
+            { id: 30, question: "Which of the following materials has a negative magnetic susceptibility?", options: ["Paramagnetic material", "Diamagnetic material", "Ferromagnetic material", "Antiferromagnetic material"], answer: "Diamagnetic material", explanation: "Because diamagnetic materials produce an opposing induced magnetic field, their magnetization is in the opposite direction to the applied field, resulting in a negative magnetic susceptibility." },
+            { id: 31, question: "What is the magnetic moment of a nonmagnetic material?", options: ["Zero", "Positive", "Negative", "Infinite"], answer: "Zero", explanation: "Nonmagnetic materials do not possess intrinsic magnetic dipoles that can align to create a net magnetic moment. Therefore, their net macroscopic magnetic moment is zero." },
+            { id: 32, question: "The magnetic field inside a superconductor is:", options: ["Zero", "Infinite", "Constant", "Varies"], answer: "Zero", explanation: "This is known as the Meissner effect. Superconductors completely expel magnetic fields from their interior when cooled below their critical temperature." },
+            { id: 33, question: "What is the magnetic permeability of free space?", options: ["1", "4π x 10^-7 T m/A", "0", "∞"], answer: "4π x 10^-7 T m/A", explanation: "The magnetic permeability of free space (vacuum permeability), denoted by $\\mu_0$, is a physical constant defined exactly as $4\\pi \\times 10^{-7}$ T·m/A (or H/m)." },
+            { id: 34, question: "Which law states that the magnetization of a material is directly proportional to the applied magnetic field?", options: ["Ampere's Law", "Faraday's Law", "Hooke's Law", "Curie's Law"], answer: "Curie's Law", explanation: "Curie's Law states that for paramagnetic materials, magnetization is directly proportional to the applied magnetic field and inversely proportional to absolute temperature." },
+            { id: 35, question: "To measure the resistance of a device using ohm's law, which of the following mode of connection is used?", options: ["ammeter in series, voltmeter in parallel", "Voltmeter in series, ammeter in parallel", "both ammeter and voltmeter in series", "both ammeter and voltmeter in parallel"], answer: "ammeter in series, voltmeter in parallel", explanation: "An ammeter must be in series to measure the current flowing through the device, while a voltmeter must be in parallel across the device to measure the potential difference across it." },
+            { id: 36, question: "To increase the range of a voltmeter we need to connect a suitable:", options: ["High resistance in series", "high resistance in parallel", "low resistance in series", "low resistance in parallel"], answer: "High resistance in series", explanation: "A voltmeter measures potential difference. Connecting a high resistance in series (a multiplier) allows the meter to measure a larger voltage drop overall while keeping the current through the sensitive galvanometer movement very small." },
+            { id: 37, question: "An ammeter can be converted into voltmeter by connecting:", options: ["A low resistance in Series", "A high resistance in series", "A low resistance in parallel", "A high resistance in parallel"], answer: "A high resistance in series", explanation: "An ammeter has very low resistance. To make it act as a voltmeter, a very high resistance is connected in series so it draws minimal current while dropping a measurable voltage." },
+            { id: 38, question: "The resistance of an ideal voltmeter is:", options: ["low", "High", "infinite", "Zero"], answer: "infinite", explanation: "An ideal voltmeter should not alter the circuit it is measuring. To ensure zero current is diverted from the circuit being tested through the voltmeter, its internal resistance must be infinite." },
+            { id: 39, question: "In a ballistic galvanometer the deflection is proportional to:", options: ["Charge", "current", "potential difference", "none of these"], answer: "Charge", explanation: "A ballistic galvanometer is designed to measure the total quantity of electricity (charge) that flows through it in a very short, transient pulse." },
+            { id: 40, question: "Megger is an instrument used for the measurement of:", options: ["High resistance and insulation resistance", "Medium resistance", "Low resistance", "Leakage current"], answer: "High resistance and insulation resistance", explanation: "A Megger (megohmmeter) applies a high voltage to test the electrical insulation of wires and equipment, measuring very high resistance values typically in megohms." },
+            { id: 41, question: "Maxwell-Wien bridge is used to measure:", options: ["Inductance", "Capacitance", "Dielectric loss", "Frequency"], answer: "Inductance", explanation: "The Maxwell-Wien bridge (often just Maxwell bridge) is an AC bridge circuit used to measure an unknown inductance in terms of known capacitance and resistance." },
+            { id: 42, question: "Electrostatic instruments are mainly employed to measure:", options: ["Heavy currents", "Low currents", "Low voltages", "High voltages"], answer: "High voltages", explanation: "Electrostatic voltmeters use the attraction between charged plates. Because the electrostatic forces are small, they require high voltages to produce a measurable deflection, drawing almost zero steady-state current." },
+            { id: 43, question: "What is thermoelectricity?", options: ["Generation of electricity from heat", "Generation of heat from electricity", "Both a and b", "Neither a nor b"], answer: "Generation of electricity from heat", explanation: "Thermoelectricity refers to the direct conversion of temperature differences to electric voltage (Seebeck effect) and vice versa (Peltier effect)." },
+            { id: 44, question: "Which effect is responsible for thermoelectricity?", options: ["Joule heating", "Peltier effect", "Seebeck effect", "Faraday effect"], answer: "Seebeck effect", explanation: "The Seebeck effect is the classic thermoelectric effect where a temperature gradient between two dissimilar electrical conductors or semiconductors produces a voltage." },
+            { id: 45, question: "In a thermoelectric cooler, the direction of heat transfer is from:", options: ["Hot side to cold side", "Cold side to hot side", "Both ways simultaneously", "No heat transfer"], answer: "Cold side to hot side", explanation: "Thermoelectric coolers use the Peltier effect. When current is passed through the junction of two different materials, heat is absorbed at one junction (cooling it) and released at the other (heating it), actively moving heat against the temperature gradient." },
+            { id: 46, question: "What is the unit of frequency?", options: ["Hertz (Hz)", "Ohm (Ω)", "Farad (F)", "Ampere (A)"], answer: "Hertz (Hz)", explanation: "Frequency is defined as the number of cycles or oscillations per second. The SI unit for cycles per second is the Hertz (Hz)." },
+            { id: 47, question: "What is the power factor of a purely resistive AC circuit?", options: ["0", "1", "0.5", "-1"], answer: "1", explanation: "In a purely resistive circuit, voltage and current are exactly in phase. The phase angle ($\\theta$) is 0 degrees. The power factor is $\\cos(0) = 1$." },
+            { id: 48, question: "What type of circuit element stores electrical energy in an electric field?", options: ["Resistor", "Inductor", "Capacitor", "Transformer"], answer: "Capacitor", explanation: "A capacitor stores energy by separating positive and negative charges on conductive plates separated by an insulator, creating an electric field." },
+            { id: 49, question: "What is the unit of inductance?", options: ["Farad (F)", "Henry (H)", "Ohm (Ω)", "Volt (V)"], answer: "Henry (H)", explanation: "Inductance measures an inductor's resistance to a change in current, creating a magnetic field. Its SI unit is the Henry (H)." },
+            { id: 50, question: "What is the formula for calculating power in an AC circuit?", options: ["P = VI", "P = V^2 / R", "P = I^2 R", "P = VI cos(θ)"], answer: "P = VI cos(θ)", explanation: "Real power (the power actually consumed) in an AC circuit depends on the phase difference between voltage and current. $P = VI \\cos(\\theta)$, where $\\cos(\\theta)$ is the power factor." },
+            { id: 51, question: "The amount of heat required to change the state of substance without change in temperature is:", options: ["heat capacity", "latent heat", "specific latent heat", "specific heat capacity"], answer: "latent heat", explanation: "Latent heat is the thermal energy released or absorbed during a phase change (like melting or boiling) at a constant temperature." },
+            { id: 52, question: "The reverse process of vapourization is:", options: ["freezing", "melting", "steaming", "condensation"], answer: "condensation", explanation: "Vaporization is the transition from liquid to gas. The reverse process, where a gas changes back into a liquid, is condensation." },
+            { id: 53, question: "The intermolecular forces of attraction between like molecules are referred to as:", options: ["cohesive force", "adhesive force", "van der waal force", "surface tension"], answer: "cohesive force", explanation: "Cohesive forces are the intermolecular forces that bind similar molecules together, such as the hydrogen bonding holding water molecules together in a drop." },
+            { id: 54, question: "What does a tachometer measure?", options: ["speed", "distance", "acceleration", "diameter"], answer: "speed", explanation: "A tachometer is an instrument measuring the rotation speed of a shaft or disk, as in a motor or other machine. It measures revolutions per minute (RPM)." },
+            { id: 55, question: "Which of the following colors of visible light has the longest wavelength?", options: ["violet", "green", "yellow", "red"], answer: "red", explanation: "In the visible light spectrum (ROYGBIV), red light is at the end with the lowest frequency and longest wavelength (around 700 nm)." },
+            { id: 56, question: "Lenz's law is an example of the law of conservation of one of the following. Is it conservation of:", options: ["mass", "charge", "momentum", "energy"], answer: "energy", explanation: "Lenz's Law states induced current opposes the change creating it. This opposition requires work to be done to maintain the change. This mechanical work is converted to electrical energy, satisfying the law of conservation of energy." },
+            { id: 57, question: "The Tesla and the Gauss are units of measure of:", options: ["conductance", "magnetic field strength", "magnetic flux", "electrical current"], answer: "magnetic field strength", explanation: "Tesla is the SI unit, and Gauss is the CGS unit for magnetic flux density (often referred to as magnetic field strength). $1 \\text{ Tesla} = 10,000 \\text{ Gauss}$." },
+            { id: 58, question: "The wave nature of light is demonstrated by which of the following?", options: ["the photoelectric effect", "color", "the speed of light", "diffraction"], answer: "diffraction", explanation: "Diffraction (the bending of light around obstacles or through slits) and interference are classical phenomena that can only be explained if light acts as a wave." },
+            { id: 59, question: "When unpolarised light beam is incident from air onto glass (n=1.5) at the polarizing angle:", options: ["Reflected beam is polarized completely", "Reflected and refracted beams are partially polarized", "Refracted beam is plane polarized", "Whole beam of light is refracted"], answer: "Reflected beam is polarized completely", explanation: "According to Brewster's Law, when light is incident at a specific angle (the polarizing angle or Brewster's angle), the reflected light is completely plane-polarized parallel to the surface." },
+            { id: 60, question: "When a fast-charged particle traverses a dielectric medium at a velocity exceeding the velocity of light in that medium, radiation is emitted. This radiation is known as:", options: ["point radiation", "Cerenkov radiation", "Synchrotron radiation", "Bremsstrahlung"], answer: "Cerenkov radiation", explanation: "Cherenkov radiation is the faint bluish light emitted when a charged particle travels through a dielectric medium faster than the phase velocity of light in that medium (similar to a sonic boom)." }
+        ];
+
+        // --- 2. STATE VARIABLES ---
+        let currentStage = 'intro'; // 'intro', 'quiz', 'completed'
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let isAnswered = false;
+
+        // --- 3. LOGIC & EVENT HANDLERS ---
+        window.startQuiz = () => {
+            currentStage = 'quiz';
+            render();
+        };
+
+        window.handleOptionClick = (optionIndex) => {
+            if (isAnswered) return; // Prevent multiple clicks
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            selectedOption = currentQuestion.options[optionIndex];
+            isAnswered = true;
+
+            if (selectedOption === currentQuestion.answer) {
+                score++;
+            }
+            render(); // Re-render UI
+        };
+
+        window.handleNextQuestion = () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                selectedOption = null;
+                isAnswered = false;
+            } else {
+                currentStage = 'completed';
+            }
+            render();
+        };
+
+        window.handleRestartQuiz = () => {
+            currentStage = 'intro';
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOption = null;
+            isAnswered = false;
+            render();
+        };
+
+        // --- 4. RENDER FUNCTIONS ---
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // Helper for basic markdown math formatting
+        function formatText(str) {
+            // Very basic replacement for this specific dataset
+            let formatted = escapeHTML(str);
+            formatted = formatted.replace(/\$\$(.*?)\$\$/g, '<i>$1</i>');
+            formatted = formatted.replace(/\$(.*?)\$/g, '<i>$1</i>');
+            return formatted;
+        }
+
+        function render() {
+            const container = document.getElementById('quiz-app-container');
+            
+            if (currentStage === 'intro') {
+                container.innerHTML = generateIntroHTML();
+            } else if (currentStage === 'completed') {
+                container.innerHTML = generateCompletionHTML();
+            } else {
+                container.innerHTML = generateQuizHTML();
+            }
+        }
+
+        function generateIntroHTML() {
+            return `
+                <div class="min-h-screen flex items-center justify-center p-4">
+                    <div class="bg-white max-w-2xl w-full rounded-3xl shadow-2xl p-10 text-center border border-slate-200">
+                        <div class="bg-indigo-100 w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-6">
+                            <span class="text-5xl">⚡</span>
+                        </div>
+                        <h1 class="text-4xl font-extrabold text-slate-800 mb-6 tracking-tight">PHY 111 Quiz</h1>
+                        <p class="text-xl text-slate-600 mb-4 leading-relaxed">
+                            These are mostly questions from the last TQ.
+                        </p>
+                        <p class="text-lg text-slate-500 mb-10 leading-relaxed bg-slate-50 p-6 rounded-xl">
+                            Since Physics is a really broad subject, tried my best to select the best possible, re-occurring questions. 
+                            <br><br><span class="font-semibold text-slate-700">Good luck, Brian</span>
+                        </p>
+                        <button
+                            onclick="startQuiz()"
+                            class="w-full bg-indigo-600 text-white font-bold text-xl py-4 px-8 rounded-2xl hover:bg-indigo-700 hover:shadow-lg transition-all shadow-md active:scale-[0.98]"
+                        >
+                            Start the Quiz
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateCompletionHTML() {
+            const percentage = Math.round((score / quizData.length) * 100);
+            let feedback = "";
+            if (percentage >= 90) feedback = "Excellent! You have a masterful grasp of Physics.";
+            else if (percentage >= 70) feedback = "Great job! You know your stuff.";
+            else if (percentage >= 50) feedback = "Good effort, but there's room for review.";
+            else feedback = "Keep studying! Reviewing the materials will help you improve.";
+
+            return `
+                <div class="min-h-screen flex items-center justify-center p-4">
+                    <div class="bg-white max-w-lg w-full rounded-2xl shadow-xl p-8 text-center border border-slate-200">
+                        <h2 class="text-3xl font-extrabold text-slate-800 mb-4">Quiz Completed!</h2>
+                        <div class="text-6xl mb-6">🎓</div>
+                        <p class="text-lg text-slate-600 mb-2">You scored</p>
+                        <p class="text-4xl font-black text-indigo-600 mb-6">
+                            ${score} <span class="text-2xl text-slate-400 font-medium">/ ${quizData.length}</span>
+                        </p>
+                        <p class="text-slate-700 font-medium mb-8 text-lg bg-indigo-50 p-4 rounded-xl">
+                            ${feedback}
+                        </p>
+                        <button
+                            onclick="handleRestartQuiz()"
+                            class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-indigo-700 transition-all shadow-md active:scale-95"
+                        >
+                            Back to Start
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateQuizHTML() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+
+            let optionsHtml = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                let optionClasses = "bg-white border-gray-300 text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition-colors cursor-pointer";
+                let statusIcon = '';
+
+                if (isAnswered) {
+                    if (option === currentQuestion.answer) {
+                        optionClasses = "bg-green-100 border-green-500 text-green-800 cursor-default shadow-sm";
+                        statusIcon = '<span class="ml-auto text-green-600 font-bold text-xl">✓</span>';
+                    } else if (option === selectedOption && option !== currentQuestion.answer) {
+                        optionClasses = "bg-red-100 border-red-500 text-red-800 cursor-default shadow-sm";
+                        statusIcon = '<span class="ml-auto text-red-600 font-bold text-xl">✗</span>';
+                    } else {
+                        optionClasses = "bg-gray-50 border-gray-200 text-gray-400 cursor-default opacity-75";
+                    }
+                }
+
+                const char = String.fromCharCode(65 + index);
+                
+                optionsHtml += `
+                    <div
+                        onclick="handleOptionClick(${index})"
+                        class="w-full text-left p-4 rounded-xl border-2 font-medium text-base sm:text-lg select-none flex items-center mb-3 ${optionClasses}"
+                    >
+                        <span class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full bg-black/5 mr-4 text-sm font-bold">
+                            ${char}
+                        </span>
+                        <span>${escapeHTML(option)}</span>
+                        ${statusIcon}
+                    </div>
+                `;
+            });
+
+            // Replaced the "Select an option..." text with the explanation block when answered
+            let explanationHtml = '';
+            let footerHtml = '';
+            
+            if (isAnswered) {
+                const isCorrect = selectedOption === currentQuestion.answer;
+                const resultText = isCorrect ? 'Correct!' : 'Incorrect.';
+                const resultColor = isCorrect ? 'text-green-600' : 'text-red-500';
+                const buttonText = currentQuestionIndex === quizData.length - 1 ? 'Finish Quiz' : 'Next Question';
+                
+                explanationHtml = `
+                    <div class="mt-4 mb-6 p-5 bg-blue-50 border border-blue-100 rounded-xl">
+                        <h4 class="font-bold text-blue-800 mb-2 flex items-center">
+                            <span class="mr-2">💡</span> Explanation
+                        </h4>
+                        <p class="text-blue-900 text-sm sm:text-base leading-relaxed">
+                            ${formatText(currentQuestion.explanation)}
+                        </p>
+                    </div>
+                `;
+
+                footerHtml = `
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-4">
+                        <p class="text-xl font-bold ${resultColor}">${resultText}</p>
+                        <button
+                            onclick="handleNextQuestion()"
+                            class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-xl hover:bg-indigo-700 transition-all shadow-md active:scale-95 flex items-center gap-2 w-full sm:w-auto justify-center"
+                        >
+                            ${buttonText} <span>→</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+                    <div class="bg-white max-w-3xl w-full rounded-2xl shadow-xl overflow-hidden border border-slate-200 flex flex-col min-h-[600px]">
+                        
+                        <!-- Header & Progress Bar -->
+                        <div class="bg-indigo-600 px-6 py-4">
+                            <div class="flex justify-between items-center text-indigo-100 mb-2 font-medium">
+                                <span>Question ${currentQuestionIndex + 1} of ${quizData.length}</span>
+                                <span>Score: ${score}</span>
+                            </div>
+                            <div class="w-full bg-indigo-900/50 rounded-full h-2.5 overflow-hidden">
+                                <div 
+                                    class="bg-teal-400 h-2.5 rounded-full progress-bar" 
+                                    style="width: ${progressPercentage}%"
+                                ></div>
+                            </div>
+                        </div>
+
+                        <!-- Question Area -->
+                        <div class="p-6 sm:p-8 flex-grow flex flex-col">
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-8 leading-relaxed">
+                                ${escapeHTML(currentQuestion.question)}
+                            </h3>
+
+                            <!-- Options Grid -->
+                            <div class="flex-grow">
+                                ${optionsHtml}
+                            </div>
+                            
+                            <!-- Explanation (shows only when answered) -->
+                            ${explanationHtml}
+
+                            <!-- Footer Action -->
+                            <div class="mt-auto border-t border-slate-100 pt-6 flex items-center justify-between min-h-[80px]">
+                                ${footerHtml}
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize the app
+        render();
+
+    </script>
+</body>
+</html>
